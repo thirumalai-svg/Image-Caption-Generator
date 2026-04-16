@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Image Caption Generator | Vision AI</title>
+  <meta name="description" content="An AI-powered image caption generator that uses deep learning to understand images and produce human-like descriptions using Computer Vision and NLP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── Animated Background ───────────────────────────────────── -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── Header ────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">👁️</span>
+        <span class="logo-text">Vision<span class="accent">AI</span></span>
+      </div>
+      <nav class="nav-pills">
+        <a href="#demo"  class="nav-pill active" id="nav-demo">Demo</a>
+        <a href="#about" class="nav-pill"         id="nav-about">About</a>
+        <a href="#tech"  class="nav-pill"         id="nav-tech">Tech Stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Hero ──────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Deep Learning · Computer Vision · NLP
+    </div>
+    <h1 class="hero-title">
+      Image Caption<br />
+      <span class="gradient-text">Generator</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload any image and watch our AI understand it —<br />
+      generating rich, human-like captions in real time.
+    </p>
+    <a href="#demo" class="hero-cta" id="hero-try-btn">
+      Try it now
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+  </section>
+
+  <!-- ── Demo Section ───────────────────────────────────────────── -->
+  <section class="section demo-section" id="demo">
+    <div class="section-label">Live Demo</div>
+    <h2 class="section-title">Generate a Caption</h2>
+    <p class="section-sub">Upload an image — our AI will describe it.</p>
+
+    <div class="demo-card">
+
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="upload-zone" role="button" tabindex="0"
+           aria-label="Upload image drop zone">
+        <div class="upload-icon-wrap" id="upload-icon-wrap">
+          <svg class="upload-icon" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-text">
+          <p class="upload-primary">Drop your image here</p>
+          <p class="upload-secondary">or <span class="upload-link" id="upload-link">browse files</span></p>
+          <p class="upload-hint">PNG, JPG, JPEG · Max 10 MB</p>
+        </div>
+        <input type="file" id="file-input" accept="image/*" hidden />
+      </div>
+
+      <!-- Image Preview -->
+      <div class="preview-wrap hidden" id="preview-wrap">
+        <img id="preview-img" src="" alt="Uploaded preview" class="preview-img" />
+        <button class="remove-btn" id="remove-btn" aria-label="Remove image">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Options -->
+      <div class="options-row">
+        <div class="option-group">
+          <label class="option-label" for="strategy-select">Decoding Strategy</label>
+          <select id="strategy-select" class="option-select">
+            <option value="beam" selected>Beam Search (Better)</option>
+            <option value="greedy">Greedy Search (Faster)</option>
+          </select>
+        </div>
+        <div class="option-group" id="beam-width-group">
+          <label class="option-label" for="beam-width-select">Beam Width</label>
+          <select id="beam-width-select" class="option-select">
+            <option value="2">2 — Fast</option>
+            <option value="3" selected>3 — Balanced</option>
+            <option value="5">5 — Precise</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <button class="generate-btn" id="generate-btn" disabled>
+        <span class="btn-text">Generate Caption</span>
+        <span class="btn-icon">✨</span>
+      </button>
+
+      <!-- Result -->
+      <div class="result-wrap hidden" id="result-wrap">
+        <div class="result-header">
+          <span class="result-label">AI Generated Caption</span>
+          <button class="copy-btn" id="copy-btn" title="Copy caption">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copy-text">Copy</span>
+          </button>
+        </div>
+        <p class="result-caption" id="result-caption"></p>
+        <div class="result-meta" id="result-meta"></div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-wrap hidden" id="error-wrap">
+        <span class="error-icon">⚠️</span>
+        <p class="error-msg" id="error-msg"></p>
+      </div>
+
+      <!-- Loading overlay -->
+      <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading-spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring spinner-ring-2"></div>
+        </div>
+        <p class="loading-text" id="loading-text">Analyzing image...</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── About Section ──────────────────────────────────────────── -->
+  <section class="section" id="about">
+    <div class="section-label">About</div>
+    <h2 class="section-title">How it Works</h2>
+    <p class="section-sub">
+      A deep learning pipeline connecting Vision to Language.
+    </p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">🖼️</div>
+        <h3 class="step-title">Image Input</h3>
+        <p class="step-desc">Upload any JPG or PNG image through the web interface or API endpoint.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🧠</div>
+        <h3 class="step-title">CNN Encoding</h3>
+        <p class="step-desc">InceptionV3 (pre-trained on ImageNet) extracts a 2048-dimensional feature vector capturing visual semantics.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">⚡</div>
+        <h3 class="step-title">LSTM Decoding</h3>
+        <p class="step-desc">An LSTM network conditions on image features and generates words sequentially, one token at a time.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">💬</div>
+        <h3 class="step-title">Caption Output</h3>
+        <p class="step-desc">Beam search selects the most coherent sentence from multiple candidate sequences.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Tech Stack ─────────────────────────────────────────────── -->
+  <section class="section" id="tech">
+    <div class="section-label">Technology</div>
+    <h2 class="section-title">Tech Stack</h2>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-emoji">🐍</div>
+        <div class="tech-name">Python 3.10</div>
+        <div class="tech-role">Core Language</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">🔥</div>
+        <div class="tech-name">TensorFlow 2.x</div>
+        <div class="tech-role">Deep Learning</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">👁️</div>
+        <div class="tech-name">InceptionV3</div>
+        <div class="tech-role">CNN Encoder</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">🔄</div>
+        <div class="tech-name">LSTM</div>
+        <div class="tech-role">Text Decoder</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">📸</div>
+        <div class="tech-name">Flickr8k</div>
+        <div class="tech-role">Training Data</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">🌐</div>
+        <div class="tech-name">Flask</div>
+        <div class="tech-role">REST API</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">📊</div>
+        <div class="tech-name">BLEU Score</div>
+        <div class="tech-role">Evaluation</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-emoji">🎯</div>
+        <div class="tech-name">Beam Search</div>
+        <div class="tech-role">Decoding</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">👁️</span>
+        <span class="logo-text">Vision<span class="accent">AI</span></span>
+      </div>
+      <p class="footer-text">
+        AI-Powered Image Caption Generator · Deep Learning Project
+      </p>
+      <p class="footer-sub">
+        Built with InceptionV3 + LSTM · Trained on Flickr8k · Flask API
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
